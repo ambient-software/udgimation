@@ -1,0 +1,42 @@
+@begin:
+#CLEAR 32767
+CLEAR 58971
+LOAD ""CODE
+REM gfx_txt(row, column, width, height, string$)
+DEF FN A(R,C,W,H,S$) = USR 58972
+
+LET a$=""
+LET b$=""
+LET s$=""
+FOR i=1 TO 16
+    LET a$=a$+"\a\b"
+    LET b$=b$+"\c\d"
+NEXT i
+FOR i=1 TO 11
+    LET s$=s$+a$+b$
+NEXT i
+
+GO SUB @loadudgs
+
+INK 1 : PAPER 5 : CLS
+
+PRINT #1; AT 0,0; "Press SPACE to switch"
+PRINT #1; AT 1,0; "BASIC"
+LET basic=1
+LET mc=0
+
+LET offset = 0
+@main_loop:
+REM shift UDG start position to simulate animation
+LET offset = offset + 32 AND offset < 127
+POKE 23675, offset + 88
+REM BASIC version
+IF basic = 1 THEN PRINT AT 0,0; s$
+REM m/c version (also temporarily points UDGs at normal font to redisplay instructions)
+IF mc = 1 THEN RANDOMIZE FN A(0,0,32,22," ! ! ! ! ! ! ! ! ! ! ! ! ! ! ! !""#""#""#""#""#""#""#""#""#""#""#""#""#""#""#""#") : POKE 23675 , 0 : POKE 23676 , 61 : RANDOMIZE FN A(22,0,21,2,"Press SPACE to switchmachine code         ") : POKE 23675, 88 + offset : POKE 23676, 255
+REM read key
+LET key = PEEK 23560
+REM swap versions
+IF key = 32 AND basic = 1 THEN LET basic = 0 : LET mc = 1 : POKE 23560, 0 : GO TO @main_loop
+IF key = 32 AND mc = 1 THEN LET mc = 0 : LET basic = 1 : PRINT #1; AT 1,0; "BASIC       " : POKE 23560, 0 : GO TO @main_loop
+GO TO @main_loop
